@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speed Editor LR 2</title>
+<style>
+:root{
+  --bg:#141416; --panel:#1d1d20; --panel2:#26262a; --line:#34343a;
+  --key:#2e2e33; --keyhi:#3a3a40; --text:#e8e8ea; --muted:#9a9aa2;
+  --accent:#e2a43a; --green:#3cc85a; --blue:#5090eb; --red:#e05555;
+  --cam:#3a3a40;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{flex:0 0 auto;display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:16px;font-weight:600;margin:0;flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:99px;background:var(--panel2);color:var(--muted);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.dot.actief{background:var(--green)} .dot.gepauzeerd{background:var(--blue)} .dot.wacht{background:var(--accent)}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.switch input{appearance:none;width:38px;height:22px;border-radius:11px;background:#44444a;position:relative;cursor:pointer;transition:.15s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#ddd;transition:.15s}
+.switch input:checked{background:var(--green)} .switch input:checked::after{left:19px}
+main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:20px;align-items:start;overflow:hidden}
+.devwrap{min-height:0;max-height:100%;overflow:auto}
+.device{background:linear-gradient(#232327,#1a1a1d);border:1px solid var(--line);border-radius:18px;padding:clamp(12px,1.2vw,18px);display:grid;grid-template-columns:3fr 4fr 3.4fr;gap:clamp(14px,1.3vw,20px);box-shadow:0 10px 30px #0006}
+.blk{display:grid;gap:7px;align-content:start}
+.b3{grid-template-columns:repeat(3,1fr)} .b4{grid-template-columns:repeat(4,1fr)}
+.gap{height:8px;grid-column:1/-1}
+.k{background:var(--key);border:1px solid #3d3d44;border-bottom-width:3px;border-radius:7px;min-height:58px;padding:6px 6px 5px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:var(--text);font:inherit;transition:background .1s,border-color .1s}
+.k:hover{background:var(--keyhi)}
+.k .n{font-size:clamp(9px,.7vw,10px);letter-spacing:.04em;color:var(--muted);text-transform:uppercase;line-height:1.15}
+.k .m{font-size:clamp(10.5px,.8vw,12px);font-weight:600;line-height:1.15;overflow-wrap:anywhere;hyphens:manual}
+.k .m.empty{color:#5d5d66;font-weight:400}
+.k.cam{background:#34343a}
+.k.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.k.flash{background:#4a4030;border-color:var(--accent)}
+.span2{grid-column:span 2} .span3{grid-column:span 3} .span4{grid-column:span 4}
+.k.jogk{min-height:44px}
+.k.jogk.on{border-color:var(--green)}
+.wheel{margin:10px auto 0;width:min(100%,210px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 42%,#3b3b41,#222226 70%);border:1px solid #444;display:grid;place-items:center;box-shadow:inset 0 -6px 18px #0008,0 6px 14px #0007;cursor:pointer}
+.wheel span{width:22%;aspect-ratio:1;border-radius:50%;background:#18181b;box-shadow:inset 0 2px 5px #000}
+.side{display:grid;gap:16px;max-height:100%;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:#44444a transparent}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px;font-weight:600}
+.big{font-size:18px;font-weight:600;margin-bottom:4px}
+label.f{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}
+select,input[type=text],input[type=number]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font:inherit}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+button.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px 12px;font:inherit;cursor:pointer}
+button.btn:hover{background:var(--keyhi)}
+button.pri{background:var(--accent);color:#1a1205;border-color:var(--accent);font-weight:600}
+button.rec{border-color:var(--red);color:#ffb3b3}
+.hint{font-size:12px;color:var(--muted);margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.jm{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.jm:first-child{border-top:0;margin-top:0;padding-top:0}
+.jm h3{font-size:13px;margin:0 0 6px;font-weight:600}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+.grid4 label{font-size:11px;color:var(--muted);display:block;margin-bottom:3px}
+.tabs{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab:hover{color:var(--text)}
+.tab.cur{background:var(--panel2);color:var(--text);border-color:var(--accent)}
+.tab .live{width:8px;height:8px;border-radius:50%;background:var(--green);display:none}
+.tab.live .live{display:inline-block}
+.tab .cnt{font-size:11px;color:var(--muted);background:#0003;border-radius:99px;padding:0 6px}
+.tabhint{font-size:12px;color:var(--muted);margin:0 0 12px;min-height:16px}
+.k.inh{opacity:.5}
+.k.inh .n::after{content:" ↳";letter-spacing:0}
+.k.ovr{border-top-color:var(--accent)}
+.numset{margin:12px 0 4px}
+.numset .nsl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-bottom:4px}
+.numset .nsr{display:flex;align-items:center;gap:10px}
+.numset input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
+.numset input[type=number]{width:78px;flex:0 0 auto;padding:6px 8px}
+.numset .unit{font-size:12px;color:var(--muted);width:18px}
+.rst{background:none;border:1px solid transparent;color:var(--muted);font:inherit;font-size:11.5px;border-radius:6px;padding:1px 6px;cursor:pointer;white-space:nowrap}
+.rst:hover{border-color:var(--line);color:var(--text)}
+.rst.chg{color:var(--accent)}
+.rst:disabled{cursor:default;opacity:.7}
+.rst:disabled:hover{border-color:transparent;color:var(--muted)}
+.btndef{display:flex;justify-content:flex-end;margin:4px 0 -4px;min-height:20px}
+.numset .dv{font-size:11.5px}
+.inhrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 2px;font-size:12.5px;color:var(--muted)}
+.inhrow.ovr #inhState{color:var(--accent)}
+.inhreset{padding:4px 10px!important;font-size:12px!important}
+.langsel{width:auto;padding:5px 8px;font-size:13px}
+.check{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px;gap:3px;margin:12px 0 4px}
+.seg button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;padding:6px 4px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--keyhi);color:var(--text)}
+.seg button .b{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:5px;vertical-align:middle;visibility:hidden}
+.seg button.has .b{visibility:visible}
+.k .x{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.k .x span{font-size:9.5px;color:var(--muted);background:#0004;border-radius:4px;padding:0 4px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.stat{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px}
+.stat .dot{flex:0 0 auto}
+.rowbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pill.lr{cursor:default}
+h3.sub{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 4px;font-weight:600}
+footer{flex:0 0 auto;display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--line);background:var(--panel)}
+#msg{flex:1;color:var(--muted);font-size:13px}
+#msg.err{color:var(--red)} #msg.ok{color:var(--green)}
+/* overzicht: kaart per Speed Editor */
+#overview{flex:1 1 auto;min-height:0;overflow:auto;padding:28px 32px}
+.ovhead h2{font-size:20px;font-weight:600;margin:0 0 4px}
+.ovhead .hint{margin:0 0 20px}
+.devs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,330px));gap:18px}
+.dcard{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px 14px;display:flex;flex-direction:column;gap:6px;min-height:250px;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+.dcard:hover{border-color:#5a5a63;transform:translateY(-2px);box-shadow:0 10px 26px #0007}
+.dcard .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dcard .ill{width:82%;max-width:240px;height:auto;display:block;margin:14px auto 10px}
+.dcard .bot{display:flex;align-items:center;gap:8px;margin-top:auto;min-width:0}
+.dcard .nm{font-weight:600;font-size:17px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard .nm input{font:inherit;font-weight:600;padding:3px 8px;width:100%}
+.dcard .more{background:none;border:0;color:var(--muted);font-size:20px;line-height:1;padding:2px 8px;border-radius:6px;cursor:pointer}
+.dcard .more:hover{background:var(--panel2);color:var(--text)}
+.dcard .menu{position:absolute;right:12px;bottom:48px;z-index:5;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:4px;box-shadow:0 8px 24px #0008;min-width:180px;cursor:default}
+.dcard .menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);font:inherit;font-size:13px;padding:8px 10px;border-radius:6px;cursor:pointer}
+.dcard .menu button:hover{background:var(--keyhi)}
+.dcard.unsup{cursor:default;opacity:.85}
+.dcard.unsup:hover{transform:none;box-shadow:none;border-color:var(--line)}
+.dcard.unsup .ill{filter:grayscale(1);opacity:.55}
+.dcard .unsupTxt{font-size:12px;color:var(--muted)}
+.lrcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;grid-column:span 1}
+.lrcard .top{display:flex;align-items:center;gap:12px}
+.lrcard .lrico{width:40px;height:40px;flex:0 0 auto}
+.lrcard .nm{font-weight:600;font-size:16px}
+.lrcard .stat{margin:2px 0 0;font-size:12.5px}
+.lrcard .rowbtn{display:flex;align-items:center;gap:10px;margin:0}
+.plmsg{font-size:12px;color:var(--muted)}
+.plmsg.ok{color:var(--green)}.plmsg.err{color:var(--red)}
+.calib{margin:12px 0 6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.calib .nsl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.calib .big{font-size:26px;font-weight:600;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.calib .rowbtn{display:flex;gap:8px;margin-top:8px}
+.suglist{margin:4px 0 6px;padding-left:18px;font-size:12.5px;color:var(--text)}
+.suglist li{margin:2px 0}
+.calc{font-size:11.5px;color:var(--muted);margin:-2px 0 4px}
+.dcard.empty{border-style:dashed;cursor:default;color:var(--muted);font-size:13px;align-items:flex-start}
+.dcard.empty:hover{transform:none;box-shadow:none;border-color:var(--line)}
+.dcard.empty .ill{opacity:.3}
+.dcard.blink{animation:blink .4s 7}
+.dcard.pressed{border-color:var(--accent)}
+@keyframes blink{50%{border-color:var(--accent)}}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.chip svg{display:block}
+.chip.low{color:var(--red);border-color:#6a2a2a}
+.chip.chg{color:var(--green)}
+.chip .dot{width:7px;height:7px}
+/* instellingen van een apparaat */
+.back{background:none;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+.back:hover{background:var(--panel2)}
+.devhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.devhead .nm{font-size:18px;font-weight:600;margin-right:4px}
+.devhead .hint{margin:0;flex-basis:100%}
+@media (max-width:980px){body{overflow:auto;height:auto}main{grid-template-columns:1fr;overflow:visible}.side{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="backBtn" hidden>← <span data-t="devices"></span></button>
+  <h1>Speed Editor → Lightroom <span style="color:var(--muted);font-weight:400">2</span></h1>
+  <select id="lang" class="langsel"><option value="nl">Nederlands</option><option value="en">English</option></select>
+  <span class="pill lr" id="lrPill"><span class="dot" id="lrDot"></span><span id="lrTxt"></span></span>
+  <span class="pill"><span class="dot" id="dot"></span><span id="status">…</span></span>
+  <label class="switch"><input type="checkbox" id="enabled"><span data-t="on"></span></label>
+</header>
+
+<section id="overview">
+  <div class="ovhead"><h2 data-t="devices"></h2><div class="hint" data-t="ovHint"></div></div>
+  <div class="devs" id="devs"></div>
+  <div class="ovhead" style="margin-top:30px"><h2 data-t="connections"></h2></div>
+  <div class="devs">
+    <div class="lrcard">
+      <div class="top">
+        <svg class="lrico" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="#232328" stroke="#45454c"/>
+          <circle cx="20" cy="20" r="10" fill="none" stroke="#8a8a94" stroke-width="2"/><path d="M20 10l4 8M30 20l-8 4M20 30l-4-8M10 20l8-4" stroke="#8a8a94" stroke-width="2" stroke-linecap="round"/></svg>
+        <div><div class="nm">Lightroom Classic</div><div class="stat"><span class="dot" id="plDot"></span><span id="plTxt"></span></div></div>
+      </div>
+      <div class="hint" id="plHint" style="margin:0"></div>
+      <div class="rowbtn"><button class="btn" id="plInstall"></button><span class="plmsg" id="plMsg"></span></div>
+    </div>
+  </div>
+</section>
+
+<main id="detail" hidden>
+  <div class="devwrap">
+    <div class="devhead" id="devHead"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="tabhint" id="tabHint"></div>
+    <div class="device" id="device"></div>
+  </div>
+
+  <div class="side">
+    <div class="card" id="editor">
+      <h2 data-t="button"></h2>
+      <div class="big" id="selName"></div>
+      <div class="hint" style="margin-top:0" data-t="pickHint"></div>
+      <div class="seg" id="modeSeg">
+        <button data-m="keymap"><span data-t="m_short"></span><span class="b"></span></button>
+        <button data-m="long"><span data-t="m_long"></span><span class="b"></span></button>
+        <button data-m="hold"><span data-t="m_hold"></span><span class="b"></span></button>
+      </div>
+      <div class="inhrow" id="inhRow"><span id="inhState"></span><button class="btn inhreset" id="inhReset" data-t="inhReset"></button></div>
+      <div class="btndef"><button class="rst" id="btnDefault" type="button"></button></div>
+      <div id="actPanel">
+        <label class="f" data-t="action"></label>
+        <select id="preset"></select>
+        <label class="f" data-t="combo"></label>
+        <div class="row">
+          <input type="text" id="combo" data-tp="comboPh">
+          <button class="btn" id="rec" style="flex:0 0 auto" data-t="record"></button>
+          <button class="btn" id="clear" style="flex:0 0 auto" data-t="clear"></button>
+        </div>
+        <div class="hint" id="modeHint"></div>
+      </div>
+      <div id="holdPanel">
+        <label class="f" data-t="wheelFn"></label>
+        <select id="holdPreset"></select>
+        <div id="holdFields"></div>
+        <div class="hint" id="wheelHint"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-t="layoutTitle"></h2>
+      <ul class="suglist" style="margin-top:0">
+        <li data-t="layoutL1"></li><li data-t="layoutL2"></li><li data-t="layoutL3"></li><li data-t="layoutL4"></li><li data-t="layoutL5"></li>
+      </ul>
+      <div class="rowbtn"><button class="btn pri" id="layoutApply" data-t="layoutApply"></button><button class="btn" id="layoutRestore" data-t="layoutRestore" hidden></button></div>
+    </div>
+
+    <div class="card">
+      <h2 data-t="osdTitle"></h2>
+      <label class="check"><input type="checkbox" id="osdKeys"> <span data-t="osdKeys"></span></label>
+      <label class="check"><input type="checkbox" id="osdValues"> <span data-t="osdValues"></span></label>
+      <label class="check"><input type="checkbox" id="osdPages"> <span data-t="osdPages"></span></label>
+      <label class="check"><input type="checkbox" id="osdSystem"> <span data-t="osdSystem"></span></label>
+    </div>
+
+    <div class="card">
+      <h2 data-t="general"></h2>
+      <label class="check"><input type="checkbox" id="autoPage"> <span data-t="autoPage"></span></label>
+      <label class="check"><input type="checkbox" id="startEnabled"> <span data-t="startEnabled"></span></label>
+      <label class="check"><input type="checkbox" id="pauseResolve"> <span data-t="pauseResolve"></span></label>
+      <label class="check"><input type="checkbox" id="autostart"> <span data-t="autostart"></span></label>
+      <label class="check"><input type="checkbox" id="ledFeedback"> <span data-t="ledFeedback"></span></label>
+      <h3 class="sub" data-t="wheelTitle"></h3>
+      <label class="check"><input type="checkbox" id="wheelEnabled"> <span data-t="wheelEnabled"></span></label>
+      <label class="check"><input type="checkbox" id="jogRev"> <span data-t="reverse"></span></label>
+      <div class="calib">
+        <div class="nsl"><span data-t="calibTitle"></span><span id="calibState"></span></div>
+        <div id="calibIdle" class="rowbtn"><button class="btn" id="calibBtn" data-t="calibStart"></button><button class="btn" id="sugBtn" data-t="sugBtn" hidden></button></div>
+        <div id="sugBox" hidden>
+          <div class="hint" style="margin:8px 0 4px" data-t="sugTitle"></div>
+          <ul class="suglist" id="sugList"></ul>
+          <div class="rowbtn"><button class="btn pri" id="sugApply" data-t="sugApply"></button><button class="btn" id="sugCancel" data-t="cancel"></button></div>
+        </div>
+        <div id="calibRun" hidden>
+          <div class="hint" data-t="calibHow" style="margin:6px 0 0"></div>
+          <div class="big" id="calibSum">0</div>
+          <div class="rowbtn"><button class="btn pri" id="calibSave" data-t="calibSave"></button><button class="btn" id="calibCancel" data-t="cancel"></button></div>
+        </div>
+      </div>
+<div class="numset" data-key="wheelDeadzone" data-deg="1" data-min="0" data-max="45" data-step="1">
+        <div class="nsl"><label data-t="deadzone"></label><button class="rst" type="button"></button></div>
+        <div class="nsr"><input type="range" min="0" max="45" step="1"><input type="number" min="0" max="360" step="1"><span class="unit">°</span></div>
+      </div>
+      <div class="numset" data-key="wheelKeyGuardMs" data-min="0" data-max="1500" data-step="25">
+        <div class="nsl"><label data-t="keyGuard"></label><button class="rst" type="button"></button></div>
+        <div class="nsr"><input type="range" min="0" max="1500" step="25"><input type="number" min="0" max="1500" step="25"><span class="unit">ms</span></div>
+      </div>
+      <h3 class="sub" data-t="keysTitle"></h3>
+      <div class="numset" data-key="longPressMs" data-min="200" data-max="1500" data-step="25">
+        <div class="nsl"><label data-t="longMs"></label><button class="rst" type="button"></button></div>
+        <div class="nsr"><input type="range" min="200" max="1500" step="25"><input type="number" min="200" max="1500" step="25"><span class="unit">ms</span></div>
+      </div>
+      <div class="hint" data-t="wheelHintGen"></div>
+      <label class="f" data-t="appFilter"></label>
+      <input type="text" id="appFilter" data-tp="appFilterPh">
+    </div>
+  </div>
+</main>
+
+<footer id="foot" hidden>
+  <span id="msg"></span>
+  <button class="btn" id="exportBtn" data-t="export"></button>
+  <button class="btn" id="importBtn" data-t="import"></button>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+  <button class="btn" id="reset" data-t="reset"></button>
+</footer>
+
+<script>
+const TOKEN = "__TOKEN__";
+const api = (p, body) => fetch(p, {method: body ? "POST" : "GET", headers: {"X-Token": TOKEN, "Content-Type": "application/json"}, body: body ? JSON.stringify(body) : undefined}).then(async r => ({ok: r.ok, data: await r.json().catch(() => ({}))}));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = c => (c || "").split(";").map(x => x.split("+").map(s => s.trim().toUpperCase()).join("+")).join(";");
+
+const LABELS = {SMART_INSRT:"Smart Insrt",APPND:"Appnd",RIPL_OWR:"Ripl O/Wr",CLOSE_UP:"Close Up",PLACE_ON_TOP:"Place on Top",SRC_OWR:"Src O/Wr",IN:"In",OUT:"Out",TRIM_IN:"Trim In",TRIM_OUT:"Trim Out",ROLL:"Roll",SLIP_SRC:"Slip Src",SLIP_DEST:"Slip Dest",TRANS_DUR:"Trans Dur",CUT:"Cut",DIS:"Dis",SMTH_CUT:"Smth Cut",ESC:"Esc",SYNC_BIN:"Sync Bin",AUDIO_LEVEL:"Audio Level",FULL_VIEW:"Full View",TRANS:"Trans",SPLIT:"Split",SNAP:"Snap",RIPL_DEL:"Ripl Del",CAM1:"Cam 1",CAM2:"Cam 2",CAM3:"Cam 3",CAM4:"Cam 4",CAM5:"Cam 5",CAM6:"Cam 6",CAM7:"Cam 7",CAM8:"Cam 8",CAM9:"Cam 9",LIVE_OWR:"Live O/Wr",VIDEO_ONLY:"Video Only",AUDIO_ONLY:"Audio Only",STOP_PLAY:"Stop / Play",SOURCE:"Source",TIMELINE:"Timeline",SHTL:"Shtl",JOG:"Jog",SCRL:"Scrl"};
+const LAYOUT = [
+  {cls:"b3", keys:[["SMART_INSRT"],["APPND"],["RIPL_OWR"],["CLOSE_UP"],["PLACE_ON_TOP"],["SRC_OWR"],"gap",["IN","",1.5],["OUT","",1.5],["TRIM_IN"],["TRIM_OUT"],["ROLL"],["SLIP_SRC"],["SLIP_DEST"],["TRANS_DUR"],["CUT"],["DIS"],["SMTH_CUT"]]},
+  {cls:"b4", keys:[["ESC"],["SYNC_BIN"],["AUDIO_LEVEL"],["FULL_VIEW"],["TRANS"],["SPLIT"],["SNAP"],["RIPL_DEL"],"gap",["CAM7","cam"],["CAM8","cam"],["CAM9","cam"],["LIVE_OWR"],["CAM4","cam"],["CAM5","cam"],["CAM6","cam"],["VIDEO_ONLY"],["CAM1","cam"],["CAM2","cam"],["CAM3","cam"],["AUDIO_ONLY"],["STOP_PLAY","span4"]]},
+  {cls:"b3", keys:[["SOURCE","",1.5],["TIMELINE","",1.5],["SHTL","jogk"],["JOG","jogk"],["SCRL","jogk"],"wheel"]},
+];
+const PAGES = ["global", "library", "develop", "other"];
+const JM = ["JOG", "SHTL", "SCRL"];
+
+const I18N = {
+ nl: {on:"Aan",button:"Knop",choose:"Kies een knop",pickHint:"Klik op een knop hiernaast, of druk hem in op de Speed Editor.",
+   m_short:"Drukken",m_long:"Lang drukken",m_hold:"Vasthouden + wiel",
+   hint_short:"Macro: meerdere acties achter elkaar met ; ertussen, bijv. Shift+5; Ctrl+Alt+Shift+E",
+   hint_long:"Lang = langer vasthouden dan de ingestelde tijd. Heeft een knop een lange functie, dan gaat de gewone actie pas bij loslaten.",
+   holdHint:"Houd de knop ingedrukt en draai: het wiel doet dan dit. Loslaten zonder draaien = de gewone actie.",
+   wheelFn:"Wielfunctie",inhFollow:"↳ Volgt Algemeen — wijzigen geldt alleen voor deze pagina",inhOwn:"● Eigen instelling voor deze pagina",inhReset:"↺ Terug naar Algemeen",action:"Actie",combo:"Toetscombinatie / actie",comboPh:"bijv. Ctrl+Shift+C",record:"Opnemen",recording:"Druk toets…",clear:"Leeg",
+   jog:"Jog-wiel",jogPick:"Druk op JOG, SHTL of SCRL op de Speed Editor om de wielfunctie te kiezen.",reverse:"Wielrichting omdraaien",
+   jogHint:"Stappen per omwenteling: hoe vaak er iets gebeurt bij één keer rondraaien. Bij plugin-regelaars telt de gedraaide afstand precies: dezelfde draai geeft altijd hetzelfde. Versnelling: alleen bij snel draaien grotere stappen. Bij sneltoetsen wordt overtollige draaiing weggegooid, zodat Lightroom niet achterloopt.",
+   name:"Naam",left:"Links",right:"Rechts",step:"Stap",minms:"Min. ms",accel:"Versnelling (langzaam draaien = fijn, snel draaien = tot 5× grotere stappen)",jogKey:"knop",custom:"— eigen —",off:"(uit)",none:"(niets)",
+   plugin:"Lightroom-plugin",pl_conn:"Verbonden",pl_noconn:"Niet verbonden",pl_ok:"geïnstalleerd",pl_missing:"niet geïnstalleerd",pl_outdated:"verouderd",
+   pl_install:"Plugin installeren",pl_update:"Plugin bijwerken",pl_reinstall:"Opnieuw installeren",
+   pl_hint_missing:"Met de plugin bedien je regelaars direct (ook in Bibliotheek) en tonen de lampjes de sterren en het label van de foto.",
+   pl_hint_restart:"Herstart Lightroom daarna één keer. Zonder verbinding vallen plugin-acties terug op sneltoetsen.",
+   pl_installed:"Plugin geïnstalleerd — herstart Lightroom",
+   pl_hint_check:"Geïnstalleerd maar geen verbinding. Herstart Lightroom, en kijk in Lightroom bij Bestand > Zoekfunctiebeheer of \"Speed Editor LR\" aan staat zonder foutmelding.",
+   wheelTitle:"Jog-wiel",wheelEnabled:"Jog-wiel gebruiken",connections:"Koppelingen",layoutTitle:"Slimme indeling",layoutL1:"Linkerhand op de knoppen, rechterhand op het wiel.",layoutL2:"Knop in het linkerblok vasthouden + draaien = regelaar, in de volgorde van Lightroom: Belichting, Contrast, Hooglichten / Schaduwen, Witte, Zwarte tinten / Temperatuur, Kleurtint, Levendigheid / Structuur, Helderheid, Nevel verwijderen / Verzadiging (DIS). Tikken doet nog de gewone functie.",layoutL3:"◀ Vorige foto (SMTH CUT) en ▶ Volgende (STOP/PLAY) naast elkaar op de onderste rij.",layoutL4:"IN = Pick, OUT = Reject, CUT = vlag weg, LIVE O/WR = wiel aan/uit, DIS = automatische toon.",layoutL5:"Je wielfuncties (JOG, SHTL, SCRL) blijven zoals ze zijn. Je huidige indeling wordt bewaard.",layoutApply:"Toepassen",layoutRestore:"Vorige indeling terug",layoutDone:"Slimme indeling toegepast",layoutBack:"Vorige indeling teruggezet",sugBtn:"Aanbevolen waarden",sugTitle:"Aanbevolen waarden voor alle wielfuncties (je kunt alles daarna nog aanpassen):",sugApply:"Toepassen",sugDz:"Minimale weerstand: 4° (niet bij vasthouden + draaien)",sugLine:"%s: %s stappen per omwenteling",sugExp:"%s: %s stappen per omwenteling (= %s per omwenteling)",sugMore:"… en nog %s wielfuncties",sugDone:"Voorstel toegepast",calibTitle:"Wiel kalibreren",calibStart:"Kalibreren",calibSave:"Opslaan",cancel:"Annuleren",calibHow:"Zet een markering op het wiel (bijv. het gat) bovenaan, draai precies één keer rond en klik op Opslaan. Tijdens het meten doet het wiel niets in Lightroom.",calibNone:"standaard (niet nodig om te kalibreren)",spt:"Stappen per omwenteling",perTurnOnly:"= %s per omwenteling",calibVal:"1 omwenteling = %s",calibOff:"Gemeten %s: dat is geen hele omwenteling in één richting (verwacht rond 1.296.000). Probeer opnieuw.",perTurn:"= %s stappen per omwenteling",perTurnVal:"= %s stappen per omwenteling → %s per omwenteling",perStep:"Per stap",perStepPh:"stap van Lightroom",perStepHint:"Vaste waarde per stap, afgerond op dat raster (bijv. 0,05 → 0,30 / 0,35 / 0,40).",deadzone:"Minimale weerstand",keyGuard:"Negeren na knopdruk",keysTitle:"Knoppen",dflt:"standaard",toDefault:"terug naar standaard",btnDefault:"↺ Standaard voor deze knop",sens:"Stap (hoger = trager)",
+   wheelHintGen:"Minimale weerstand: hoeveel je eerst moet draaien voordat er iets gebeurt (na even stilstaan). Negeren na knopdruk: per ongeluk aanraken bij het drukken telt niet. Met een knop kun je het wiel ook aan/uit zetten (actie \"Wiel aan/uit\").",
+   ledFeedback:"Lampjes tonen sterren en kleurlabel van de foto",osdTitle:"Meldingen op het scherm",osdKeys:"Bij knoppen (bijv. ★ 3 + volgende)",osdValues:"Waarde van regelaars (bijv. Belichting +0,35)",osdPages:"Pagina- en wielwissel",osdSystem:"Batterij en plugin-verbinding",longMs:"Lang drukken na",
+   general:"Algemeen",startEnabled:"Aan bij opstarten",pauseResolve:"Loslaten als DaVinci Resolve draait",autostart:"Start met Windows",
+   appFilter:"Alleen actief in programma",appFilterPh:"lightroom.exe (leeg = overal)",autoPage:"Pagina automatisch wisselen met de Lightroom-module",
+  
+   export:"Exporteren",import:"Importeren",importOk:"Instellingen geïmporteerd",importBad:"Geen geldig instellingenbestand",
+   reset:"Standaard herstellen",saving:"Opslaan…",saved:"Opgeslagen — direct actief",error:"Fout",saveFail:"opslaan mislukt",
+   resetQ:"Alle pagina's, knoppen en instellingen terugzetten naar standaard?",resetDone:"Standaard hersteld",
+   st_off:"uit",st_active:"actief",st_paused:"gepauzeerd (Resolve draait)",st_waiting:"wacht op Speed Editor",st_authfail:"koppelen mislukt, opnieuw…",st_lost:"verbinding verloren",st_unreach:"niet bereikbaar",
+   battery:"Batterij",charging:"laadt",devices:"Apparaten",ovHint:"Klik op een apparaat voor de instellingen. Druk op een knop om te zien welke kaart erbij hoort.",openSettings:"Instellingen openen",sharedHint:"Deze instellingen gelden voor alle aangesloten Speed Editors.",notConnected:"Niet verbonden",devIdentify:"Laten knipperen",devRename:"Naam wijzigen",devNone:"Geen Speed Editor gevonden. Zet hem aan (Bluetooth) of sluit hem aan via USB.",devOff:"Uit. Zet de schakelaar rechtsboven aan om de Speed Editor te gebruiken.",devPaused:"Gepauzeerd zolang DaVinci Resolve draait.",dst_active:"Actief",dst_connecting:"Verbinden…",dst_authfail:"Aanmelden mislukt",dst_lost:"Verbinding weg",dst_unsupported:"nog niet ondersteund",unsupHint:"Herkend, maar dit apparaat wordt nog niet ondersteund.",battUnknown:"batterij ?",connTitle:"Verbinding met de Speed Editor",page_global:"Algemeen",page_library:"Bibliotheek",page_develop:"Ontwikkelen",page_other:"Overige modules",
+   live:"nu actief in Lightroom",lrShort:"Lightroom",
+   hint_global:"Algemeen geldt in elke module. Een pagina neemt alles over van Algemeen, behalve wat je daar zelf aanpast.",
+   hint_page:"Gedimde knoppen (↳) volgen Algemeen. Pas je hier iets aan, dan geldt dat alleen op deze pagina.",
+   jogKeyHint:"Na een druk op deze knop doet het wiel dit."},
+ en: {on:"On",button:"Button",choose:"Choose a button",pickHint:"Click a button on the left, or press it on the Speed Editor.",
+   m_short:"Press",m_long:"Long press",m_hold:"Hold + wheel",
+   hint_short:"Macro: several actions in a row with ; between them, e.g. Shift+5; Ctrl+Alt+Shift+E",
+   hint_long:"Long = held longer than the set time. If a button has a long function, its normal action runs on release.",
+   holdHint:"Hold the button and turn: the wheel then does this. Release without turning = the normal action.",
+   wheelFn:"Wheel function",inhFollow:"↳ Follows General — changes apply to this page only",inhOwn:"● Own setting for this page",inhReset:"↺ Back to General",action:"Action",combo:"Key combination / action",comboPh:"e.g. Ctrl+Shift+C",record:"Record",recording:"Press key…",clear:"Clear",
+   jog:"Jog wheel",jogPick:"Press JOG, SHTL or SCRL on the Speed Editor to choose the wheel function.",reverse:"Reverse wheel direction",
+   jogHint:"Steps per turn: how often something happens in one full turn. For plug-in sliders the distance turned counts exactly: the same turn always gives the same result. Acceleration: bigger steps only when turning fast. For shortcuts excess rotation is discarded so Lightroom never lags.",
+   name:"Name",left:"Left",right:"Right",step:"Step",minms:"Min. ms",accel:"Acceleration (turn slowly = fine, turn fast = up to 5× bigger steps)",jogKey:"button",custom:"— custom —",off:"(off)",none:"(nothing)",
+   plugin:"Lightroom plug-in",pl_conn:"Connected",pl_noconn:"Not connected",pl_ok:"installed",pl_missing:"not installed",pl_outdated:"outdated",
+   pl_install:"Install plug-in",pl_update:"Update plug-in",pl_reinstall:"Reinstall",
+   pl_hint_missing:"With the plug-in you control sliders directly (also in Library) and the lamps show the photo's rating and label.",
+   pl_hint_restart:"Restart Lightroom once afterwards. Without a connection, plug-in actions fall back to shortcuts.",
+   pl_installed:"Plug-in installed — restart Lightroom",
+   pl_hint_check:"Installed but not connected. Restart Lightroom, and check in Lightroom under File > Plug-in Manager that \"Speed Editor LR\" is enabled without errors.",
+   wheelTitle:"Jog wheel",wheelEnabled:"Use jog wheel",connections:"Connections",layoutTitle:"Smart layout",layoutL1:"Left hand on the buttons, right hand on the wheel.",layoutL2:"Hold a button in the left block + turn = slider, in Lightroom order: Exposure, Contrast, Highlights / Shadows, Whites, Blacks / Temperature, Tint, Vibrance / Texture, Clarity, Dehaze / Saturation (DIS). Tapping still does the normal function.",layoutL3:"◀ Previous photo (SMTH CUT) and ▶ Next (STOP/PLAY) side by side on the bottom row.",layoutL4:"IN = Pick, OUT = Reject, CUT = unflag, LIVE O/WR = wheel on/off, DIS = auto tone.",layoutL5:"Your wheel functions (JOG, SHTL, SCRL) stay as they are. Your current layout is saved.",layoutApply:"Apply",layoutRestore:"Previous layout back",layoutDone:"Smart layout applied",layoutBack:"Previous layout restored",sugBtn:"Recommended values",sugTitle:"Recommended values for all wheel functions (you can still change everything afterwards):",sugApply:"Apply",sugDz:"Minimum resistance: 4° (not when holding + turning)",sugLine:"%s: %s steps per turn",sugExp:"%s: %s steps per turn (= %s per turn)",sugMore:"… and %s more wheel functions",sugDone:"Suggestion applied",calibTitle:"Calibrate wheel",calibStart:"Calibrate",calibSave:"Save",cancel:"Cancel",calibHow:"Put a mark on the wheel (e.g. the hole) at the top, turn exactly one full turn and click Save. While measuring the wheel does nothing in Lightroom.",calibNone:"default (calibrating is optional)",spt:"Steps per turn",perTurnOnly:"= %s per turn",calibVal:"1 turn = %s",calibOff:"Measured %s: that is not one full turn in one direction (expected around 1,296,000). Please try again.",perTurn:"= %s steps per turn",perTurnVal:"= %s steps per turn → %s per turn",perStep:"Per step",perStepPh:"Lightroom step",perStepHint:"Fixed value per step, rounded to that grid (e.g. 0.05 → 0.30 / 0.35 / 0.40).",deadzone:"Minimum resistance",keyGuard:"Ignore after key press",keysTitle:"Buttons",dflt:"default",toDefault:"back to default",btnDefault:"↺ Default for this button",sens:"Step (higher = slower)",
+   wheelHintGen:"Minimum resistance: how far you must turn before anything happens (after a short rest). Ignore after key press: accidental touches while pressing don't count. A button can also toggle the wheel (action \"Wheel on/off\").",
+   ledFeedback:"Lamps show the photo's rating and colour label",osdTitle:"On-screen messages",osdKeys:"For buttons (e.g. ★ 3 + next)",osdValues:"Slider values (e.g. Exposure +0.35)",osdPages:"Page and wheel changes",osdSystem:"Battery and plug-in connection",longMs:"Long press after",
+   general:"General",startEnabled:"On at startup",pauseResolve:"Release when DaVinci Resolve is running",autostart:"Start with Windows",
+   appFilter:"Only active in program",appFilterPh:"lightroom.exe (empty = everywhere)",autoPage:"Switch page automatically with the Lightroom module",
+  
+   export:"Export",import:"Import",importOk:"Settings imported",importBad:"Not a valid settings file",
+   reset:"Restore defaults",saving:"Saving…",saved:"Saved — active immediately",error:"Error",saveFail:"saving failed",
+   resetQ:"Reset all pages, buttons and settings to defaults?",resetDone:"Defaults restored",
+   st_off:"off",st_active:"active",st_paused:"paused (Resolve is running)",st_waiting:"waiting for Speed Editor",st_authfail:"pairing failed, retrying…",st_lost:"connection lost",st_unreach:"unreachable",
+   battery:"Battery",charging:"charging",devices:"Devices",ovHint:"Click a device for its settings. Press a button to see which card it is.",openSettings:"Open settings",sharedHint:"These settings apply to all connected Speed Editors.",notConnected:"Not connected",devIdentify:"Blink lights",devRename:"Rename",devNone:"No Speed Editor found. Turn it on (Bluetooth) or connect it via USB.",devOff:"Off. Turn on the switch at the top right to use the Speed Editor.",devPaused:"Paused while DaVinci Resolve is running.",dst_active:"Active",dst_connecting:"Connecting…",dst_authfail:"Sign-in failed",dst_lost:"Connection lost",dst_unsupported:"not supported yet",unsupHint:"Recognised, but this device is not supported yet.",battUnknown:"battery ?",connTitle:"Connection to the Speed Editor",page_global:"General",page_library:"Library",page_develop:"Develop",page_other:"Other modules",
+   live:"active in Lightroom now",lrShort:"Lightroom",
+   hint_global:"General applies in every module. A page takes everything from General, except what you change there.",
+   hint_page:"Dimmed buttons (↳) follow General. Anything you change here applies to this page only.",
+   jogKeyHint:"After pressing this button, the wheel does this."},
+};
+let LANG = "nl";
+const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.nl[k] || k;
+
+let cfg = null, P = {groups: [], wheel: []}, sel = null, mode = "keymap", curPage = null, livePage = "global";
+let lastKeyAt = 0, keySeen = false, saveTimer = null, lastStatus = "off", plugin = {};
+
+// ---- lagen: Algemeen (bovenste niveau) en pagina's ----
+const layer = p => p === "global" ? cfg : cfg.pages[p];
+function info(map, p, id) {
+  if (p === "global") return {v: cfg[map][id], inh: false};
+  const l = cfg.pages[p];
+  if (id in l[map]) return {v: l[map][id], inh: false};
+  return {v: cfg[map][id], inh: true};
+}
+function setVal(map, p, id, v) {
+  if (map === "jogModes") { if (p === "global") cfg.jogModes[id] = v; else cfg.pages[p].jogModes[id] = v; return; }
+  const empty = v == null || v === "" || (typeof v === "object" && !v.left && !v.right);
+  if (p === "global") { if (empty) delete cfg[map][id]; else cfg[map][id] = v; }
+  else cfg.pages[p][map][id] = empty ? (map === "hold" ? offHold() : "") : v;
+}
+const offHold = () => ({label: "", left: "", right: "", step: 120, intervalMs: 30, accel: false});
+const holdOn = m => !!(m && (m.left || m.right));
+function overrideCount(p) {
+  if (p === "global") return 0;
+  const l = cfg.pages[p];
+  return ["keymap", "long", "hold", "jogModes"].reduce((n, k) => n + Object.keys(l[k]).length, 0);
+}
+
+// ---- namen ----
+function actionName(a) {
+  if (!a) return "";
+  const steps = a.split(";").map(s => s.trim()).filter(Boolean);
+  if (steps.length > 1) return steps.map(actionName).join(" → ");
+  const n = norm(a);
+  for (const g of P.groups) for (const it of g.items) if (norm(it.a) === n) return LANG === "en" ? it.en : it.nl;
+  return a;
+}
+const gName = g => LANG === "en" ? g.en : g.nl;
+
+// ---- opbouw apparaat ----
+function build() {
+  const dev = $("device"); dev.innerHTML = "";
+  LAYOUT.forEach(b => {
+    const blk = document.createElement("div");
+    blk.className = "blk " + b.cls;
+    if (b.cls === "b3" && b.keys.some(k => k[2] === 1.5)) blk.style.gridTemplateColumns = "repeat(6,1fr)";
+    b.keys.forEach(k => {
+      if (k === "gap") { blk.appendChild(Object.assign(document.createElement("div"), {className: "gap"})); return; }
+      if (k === "wheel") { const w = document.createElement("div"); w.className = "wheel"; w.style.gridColumn = "1/-1"; w.innerHTML = "<span></span>"; w.onclick = () => select("JOG"); blk.appendChild(w); return; }
+      const [id, extra, wide] = k;
+      const el = document.createElement("button");
+      el.className = "k " + (extra || ""); el.dataset.id = id;
+      if (blk.style.gridTemplateColumns) el.style.gridColumn = wide === 1.5 ? "span 3" : "span 2";
+      el.onclick = () => select(id);
+      blk.appendChild(el);
+    });
+    dev.appendChild(blk);
+  });
+}
+
+function renderTabs() {
+  $("tabs").innerHTML = PAGES.map(p => {
+    const n = overrideCount(p);
+    return `<button class="tab${p === curPage ? " cur" : ""}${p === livePage ? " live" : ""}" data-p="${p}" title="${p === livePage ? esc(t("live")) : ""}"><span class="live"></span>${esc(t("page_" + p))}${n ? `<span class="cnt">${n}</span>` : ""}</button>`;
+  }).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => { curPage = b.dataset.p; refreshAll(); });
+  $("tabHint").textContent = curPage === "global" ? t("hint_global") : t("hint_page");
+}
+
+function render() {
+  document.querySelectorAll(".k").forEach(el => {
+    const id = el.dataset.id;
+    let html = `<span class="n">${LABELS[id] || id}</span>`, inh = true;
+    if (JM.includes(id)) {
+      const j = info("jogModes", curPage, id); inh = j.inh;
+      html += `<span class="m">⟲ ${esc(j.v?.label || "")}</span>`;
+    } else {
+      const s = info("keymap", curPage, id), l = info("long", curPage, id), h = info("hold", curPage, id);
+      inh = s.inh && l.inh && h.inh;
+      html += s.v ? `<span class="m">${esc(actionName(s.v))}</span>` : `<span class="m empty">—</span>`;
+      const x = [];
+      if (l.v) x.push(`<span title="${esc(t("m_long"))}">⏱ ${esc(actionName(l.v))}</span>`);
+      if (holdOn(h.v)) x.push(`<span title="${esc(t("m_hold"))}">⟲ ${esc(h.v.label)}</span>`);
+      if (x.length) html += `<span class="x">${x.join("")}</span>`;
+    }
+    el.innerHTML = html;
+    el.classList.toggle("sel", id === sel);
+    el.classList.toggle("inh", curPage !== "global" && inh);
+    el.classList.toggle("ovr", curPage !== "global" && !inh);
+  });
+}
+
+// ---- keuzelijsten ----
+function fillActionPresets() {
+  const s = $("preset");
+  s.innerHTML = `<option value="">${t("custom")}</option><option value="__none">${t("none")}</option>`;
+  P.groups.forEach(g => {
+    const og = document.createElement("optgroup"); og.label = gName(g);
+    g.items.forEach(it => og.appendChild(new Option((LANG === "en" ? it.en : it.nl) + (/^(page|lr):/.test(it.a) ? "" : `   (${it.a})`), it.a)));
+    s.appendChild(og);
+  });
+}
+function wheelOptions(withOff) {
+  return `<option value="">${t("custom")}</option>` + (withOff ? `<option value="__off">${t("off")}</option>` : "") +
+    P.wheel.map((w, i) => `<option value="${i}">${esc(gName(w))}</option>`).join("");
+}
+function matchWheel(m) {
+  if (!holdOn(m)) return "__off";
+  // plugin-regelaars: "per stap" telt niet mee (Belichting met 0,10 is nog steeds Belichting)
+  const base = x => { const p = String(x || "").split(":"); return p.length === 4 && p[0].toLowerCase() === "lr" ? p.slice(0, 3).join(":") : x; };
+  const i = P.wheel.findIndex(w => norm(base(w.mode.left)) === norm(base(m.left)) && norm(base(w.mode.right)) === norm(base(m.right)));
+  return i < 0 ? "" : String(i);
+}
+// getal in de taal van het venster (0,05 / 0.05)
+const nf = v => v === "" || v == null ? "" : (LANG === "en" ? String(v) : String(v).replace(".", ","));
+// plugin-regelaar in deze wielfunctie? (lr:inc:Exposure[:0.05])
+function lrParam(m) {
+  const p = String(m && m.right || "").split(":");
+  return p.length >= 3 && p[0].toLowerCase() === "lr" && p[1].toLowerCase() === "inc" ? {param: p[2], per: p[3] || ""} : null;
+}
+// Het wiel meldt 360 per tik, ~3600 tikken per omwenteling (zie config.go);
+// na kalibreren de gemeten waarde.
+const NOMINAL = 1296000;
+const U = () => cfg.wheelUnitsPerTurn || NOMINAL;
+const round1 = x => Math.round(x * 10) / 10;
+const sptOf = step => step > 0 ? round1(U() / step) : 0;        // stappen per omwenteling
+// "= 1 per omwenteling" bij een vaste waarde per stap
+function calcText(m) {
+  const lp = lrParam(m);
+  if (!lp || !lp.per || !m.step) return "";
+  return t("perTurnOnly").replace("%s", nf(String(+((U() / m.step) * +lp.per).toFixed(2))));
+}
+function wheelFields(prefix, m, dis, dm) {
+  const d = dis ? "disabled" : "";
+  m = {...m, spt: sptOf(m.step)};
+  if (dm) dm = {...dm, spt: sptOf(dm.step)};
+  const sl = (f, lbl, mn, mx, st, unit) => `<div class="numset"><div class="nsl"><label>${lbl}</label>${dm && dm[f] != null ? `<span class="dv">${esc(t("dflt"))}: ${nf(String(dm[f]))}</span>` : ""}</div>
+    <div class="nsr"><input type="range" min="${mn}" max="${mx}" step="${st}" value="${m[f]}" data-hr="${f}" ${d}><input type="number" min="${mn}" step="${st}" data-${prefix}="${f}" value="${m[f]}" ${d}><span class="unit">${unit}</span></div></div>`;
+  return `<div class="grid4" style="margin-top:8px">
+    <div style="grid-column:span 4"><label>${t("name")}</label><input type="text" data-${prefix}="label" value="${esc(m.label)}" ${d}></div>
+    <div style="grid-column:span 2"><label>${t("left")}</label><input type="text" data-${prefix}="left" value="${esc(m.left)}" ${d}></div>
+    <div style="grid-column:span 2"><label>${t("right")}</label><input type="text" data-${prefix}="right" value="${esc(m.right)}" ${d}></div>
+    ${lrParam(m) ? `<div style="grid-column:span 4"><label>${t("perStep")}</label><input type="text" inputmode="decimal" data-${prefix}="per" value="${esc(nf(lrParam(m).per))}" placeholder="${esc(t("perStepPh"))}" ${d}><div class="calc" style="margin-top:4px">${esc(t("perStepHint"))}</div></div>` : ""}
+  </div>${sl("spt", t("spt"), 1, 100, 1, "")}<div class="calc" data-calc>${esc(calcText(m))}</div>${sl("intervalMs", t("minms"), 0, 500, 5, "ms")}
+  <label class="check"><input type="checkbox" data-${prefix}="accel" ${m.accel ? "checked" : ""} ${d}> ${t("accel")}</label>`;
+}
+function readField(el, m) {
+  const f = el.dataset[Object.keys(el.dataset)[0]];
+  if (f === "per") {
+    const lp = lrParam(m), v = el.value.trim().replace(",", ".");
+    if (!lp || (v !== "" && !(+v > 0))) return false;  // (nog) geen geldig getal
+    const suf = v ? ":" + v : "";
+    m.left = "lr:dec:" + lp.param + suf; m.right = "lr:inc:" + lp.param + suf;
+    return true;
+  }
+  if (f === "spt") { const v = +String(el.value).replace(",", "."); if (!(v > 0)) return false; m.step = Math.max(1, Math.round(U() / v)); return true; }
+  if (f === "accel") m.accel = el.checked;
+  else if (f === "step" || f === "intervalMs") m[f] = Math.max(0, +el.value || 0);
+  else m[f] = el.value.trim();
+}
+
+// ---- editor ----
+const isJog = id => JM.includes(id);
+const curMap = () => isJog(sel) ? "jogModes" : mode;
+function select(id) {
+  sel = id; $("selName").textContent = LABELS[id] || id;
+  showEditor(true); fillEditor(); render();
+}
+function showEditor(on) { ["modeSeg", "inhRow", "btnDefault", "actPanel", "holdPanel"].forEach(i => $(i).hidden = !on); }
+function fillEditor() {
+  if (!sel) return;
+  const jog = isJog(sel), map = curMap();
+  $("modeSeg").hidden = jog;
+  document.querySelectorAll("#modeSeg button").forEach(b => {
+    const m = b.dataset.m, v = info(m, curPage, sel).v;
+    b.classList.toggle("on", m === mode);
+    b.classList.toggle("has", m === "hold" ? holdOn(v) : !!v);
+  });
+  const it = info(map, curPage, sel);
+  updateInh();
+  const locked = false;   // op een pagina gewoon aanpassen: dat maakt vanzelf een eigen instelling
+  const wheel = jog || mode === "hold";
+  $("actPanel").hidden = wheel; $("holdPanel").hidden = !wheel;
+  if (wheel) {
+    const m = it.v || offHold();
+    $("holdPreset").innerHTML = wheelOptions(!jog);
+    $("holdPreset").value = jog ? (matchWheel(m) === "__off" ? "" : matchWheel(m)) : matchWheel(m);
+    $("holdPreset").disabled = locked;
+    const dm = defOf(map, curPage, sel);
+    $("holdFields").innerHTML = (jog || holdOn(m)) ? wheelFields("h", m, locked, dm && holdOn(dm.v) ? dm.v : null) : "";
+    $("holdFields").querySelectorAll("[data-hr]").forEach(r => r.addEventListener("input", () => {
+      const n = $("holdFields").querySelector(`[data-h="${r.dataset.hr}"]`);
+      n.value = r.value; n.dispatchEvent(new Event("input"));
+    }));
+    $("holdFields").querySelectorAll("[data-h]").forEach(el => el.addEventListener("input", () => {
+      const cur = {...(info(map, curPage, sel).v || offHold())};
+      if (readField(el, cur) === false) return;
+      const hf = $("holdFields");
+      const rg = hf.querySelector(`[data-hr="${el.dataset.h}"]`); if (rg && el !== rg) rg.value = el.value;
+      if (el.dataset.h === "per") { hf.querySelector('[data-h="left"]').value = cur.left; hf.querySelector('[data-h="right"]').value = cur.right; }
+      const c = hf.querySelector("[data-calc]"); if (c) c.textContent = calcText(cur);
+      setVal(map, curPage, sel, cur); render(); changed(); fillSegBadges(); updateInh();
+    }));
+    $("wheelHint").textContent = jog ? t("jogKeyHint") + " " + t("jogHint") : t("holdHint");
+  } else {
+    const v = it.v || "";
+    $("combo").value = v;
+    const opt = [...$("preset").options].find(o => o.value && norm(o.value) === norm(v));
+    $("preset").value = v ? (opt ? opt.value : "") : "__none";
+    ["preset", "combo", "rec", "clear"].forEach(i => $(i).disabled = locked);
+    $("modeHint").textContent = mode === "long" ? t("hint_long") : t("hint_short");
+  }
+}
+// standaardwaarde van deze knop op deze pagina (uit de standaardinstellingen)
+function defOf(map, p, id) {
+  if (!DEF) return null;
+  if (p === "global") return {v: DEF[map][id], inh: false};
+  const l = DEF.pages[p];
+  if (l && l[map] && id in l[map]) return {v: l[map][id], inh: false};
+  return {v: DEF[map][id], inh: true};
+}
+const canon = v => v == null || v === "" ? "" : typeof v === "object" ? JSON.stringify([v.left || "", v.right || "", +v.step || 0, +v.intervalMs || 0, !!v.accel]) : String(v);
+function locLabel(m) {
+  if (!m || typeof m !== "object" || LANG !== "en") return m;
+  const w = P.wheel.find(w => w.mode.label === m.label);
+  return w && w.labelEn ? {...m, label: w.labelEn} : m;
+}
+function updateBtnDefault() {
+  const b = $("btnDefault");
+  if (!sel || !DEF) { b.hidden = true; return; }
+  const map = curMap(), cur = info(map, curPage, sel), def = defOf(map, curPage, sel);
+  const same = curPage === "global" ? canon(cur.v) === canon(def.v)
+    : (def.inh ? cur.inh : (!cur.inh && canon(cur.v) === canon(def.v)));
+  b.hidden = same;
+  b.textContent = t("btnDefault");
+}
+$("btnDefault").onclick = () => {
+  if (!sel || !DEF) return;
+  const map = curMap(), def = defOf(map, curPage, sel);
+  const val = def.v == null ? null : (typeof def.v === "object" ? locLabel({...def.v}) : def.v);
+  if (curPage === "global") { if (val == null || val === "") delete cfg[map][sel]; else cfg[map][sel] = val; }
+  else if (def.inh) delete cfg.pages[curPage][map][sel];
+  else cfg.pages[curPage][map][sel] = val;
+  fillEditor(); render(); renderTabs(); changed();
+};
+function updateInh() {
+  if (!sel) return;
+  const inh = info(curMap(), curPage, sel).inh;
+  $("inhRow").hidden = curPage === "global";
+  $("inhRow").classList.toggle("ovr", !inh);
+  $("inhState").textContent = inh ? t("inhFollow") : t("inhOwn");
+  $("inhReset").hidden = inh;
+  updateBtnDefault();
+}
+function fillSegBadges() {
+  if (isJog(sel)) return;
+  document.querySelectorAll("#modeSeg button").forEach(b => {
+    const v = info(b.dataset.m, curPage, sel).v;
+    b.classList.toggle("has", b.dataset.m === "hold" ? holdOn(v) : !!v);
+  });
+}
+document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => { mode = b.dataset.m; fillEditor(); });
+$("inhReset").onclick = () => {
+  if (!sel || curPage === "global") return;
+  delete cfg.pages[curPage][curMap()][sel];
+  fillEditor(); render(); renderTabs(); changed();
+};
+function setAction(v) { if (!sel) return; setVal(mode, curPage, sel, v); render(); fillSegBadges(); updateInh(); changed(); }
+$("preset").onchange = e => { const v = e.target.value; if (v === "") return; const c = v === "__none" ? "" : v; $("combo").value = c; setAction(c); };
+$("combo").oninput = e => {
+  const c = e.target.value.trim(); setAction(c);
+  const o = [...$("preset").options].find(o => o.value && norm(o.value) === norm(c));
+  $("preset").value = c ? (o ? o.value : "") : "__none";
+};
+$("clear").onclick = () => { $("combo").value = ""; $("preset").value = "__none"; setAction(""); };
+$("holdPreset").onchange = e => {
+  const v = e.target.value;
+  if (v === "") return;
+  const w = P.wheel[+v];
+  setVal(curMap(), curPage, sel, v === "__off" ? null : {...w.mode, label: LANG === "en" ? (w.labelEn || w.mode.label) : w.mode.label});
+  fillEditor(); render(); changed();
+};
+
+let recording = false;
+$("rec").onclick = () => { recording = !recording; $("rec").classList.toggle("rec", recording); $("rec").textContent = recording ? t("recording") : t("record"); };
+const KEYNAME = {ArrowLeft:"Left",ArrowRight:"Right",ArrowUp:"Up",ArrowDown:"Down"," ":"Space",Escape:"Esc",Enter:"Enter",Tab:"Tab",Backspace:"Backspace",Delete:"Delete",Home:"Home",End:"End",PageUp:"PageUp",PageDown:"PageDown",CapsLock:"CapsLock"};
+const CODEKEY = {BracketLeft:"[",BracketRight:"]",Backslash:"\\",Quote:"'",Semicolon:";",Comma:",",Period:".",Slash:"/",Minus:"-",Equal:"=",Backquote:"`"};
+document.addEventListener("keydown", e => {
+  if (!recording) return;
+  e.preventDefault();
+  if (["Control","Shift","Alt","Meta"].includes(e.key)) return;
+  let k = KEYNAME[e.key] || CODEKEY[e.code];
+  if (!k && /^Key[A-Z]$/.test(e.code)) k = e.code.slice(3);
+  if (!k && /^Digit[0-9]$/.test(e.code)) k = e.code.slice(5);
+  if (!k && /^F\d{1,2}$/.test(e.key)) k = e.key;
+  if (!k) return;
+  const parts = [];
+  if (e.ctrlKey) parts.push("Ctrl"); if (e.altKey) parts.push("Alt"); if (e.shiftKey) parts.push("Shift"); if (e.metaKey) parts.push("Win");
+  parts.push(k);
+  $("combo").value = parts.join("+"); $("combo").dispatchEvent(new Event("input"));
+  $("rec").click();
+}, true);
+
+// ---- algemeen & plugin ----
+const GEN = ["wheelEnabled:wheelEnabled", "jogRev:jogReverse", "autoPage:autoPage", "startEnabled:startEnabled", "pauseResolve:pauseForResolve", "ledFeedback:ledFeedback",
+  "osdKeys:osdKeys", "osdValues:osdValues", "osdPages:osdPages", "osdSystem:osdSystem"];
+function fillGeneral() {
+  GEN.forEach(p => { const [id, k] = p.split(":"); $(id).checked = !!cfg[k]; });
+  $("appFilter").value = cfg.appFilter;
+  fillNumSets();
+}
+GEN.forEach(p => { const [id, k] = p.split(":"); $(id).addEventListener("change", () => { cfg[k] = $(id).checked; changed(); }); });
+$("appFilter").addEventListener("input", () => { cfg.appFilter = $("appFilter").value.trim(); changed(); });
+// ---- getal-instellingen: schuif + getal + terug naar standaard ----
+let DEF = null; // standaardinstellingen (van /api/defaults)
+function syncRst(btn, val, def) {
+  const same = def == null || +val === +def;
+  const unit = btn.closest("[data-deg]") ? "°" : "";
+  btn.textContent = def == null ? "" : (same ? `${t("dflt")}: ${def}${unit}` : `↺ ${t("dflt")}: ${def}${unit}`);
+  btn.title = same ? "" : t("toDefault");
+  btn.disabled = same; btn.classList.toggle("chg", !same);
+}
+// ---- wiel kalibreren ----
+let calibOn = false;
+// ---- voorstel op basis van de kalibratie ----
+// doel: stappen per omwenteling per soort wielfunctie
+function turnTarget(key, m) {
+  const L = String(m.left || "").toLowerCase(), R = String(m.right || "").toLowerCase(), lp = lrParam(m);
+  if (lp) {
+    if (lp.param.toLowerCase() === "exposure" && lp.per) return Math.min(80, Math.max(8, Math.round(2 / +lp.per))); // 2 stops per omwenteling
+    return 40;
+  }
+  if (L === "left" && R === "right") return key === "SHTL" ? 48 : 24;   // foto's bladeren
+  if (R === "ctrl+=") return 8;     // zoom
+  if (R === ".") return 12;         // regelaar kiezen
+  if (R === "=") return 40;         // geselecteerde regelaar
+  if (R === "]") return 6;          // sterren
+  return 24;
+}
+let sugPlan = null;
+function makeSuggestion() {
+  const u = U();
+  const items = [];
+  const scan = (layer, page) => ["jogModes", "hold"].forEach(map => Object.entries(layer[map] || {}).forEach(([k, m]) => {
+    if (!holdOn(m)) return;
+    const tg = turnTarget(k, m), step = Math.max(1, Math.round(u / tg));
+    items.push({layer, map, k, step, tg, label: m.label || k, page, m});
+  }));
+  scan(cfg, "global");
+  Object.entries(cfg.pages || {}).forEach(([p, l]) => scan(l, p));
+  return {items, dz: Math.max(0, Math.round(u * 4 / 360))};
+}
+$("sugBtn").onclick = () => {
+  sugPlan = makeSuggestion(); if (!sugPlan) return;
+  const seen = new Set(), lines = [];
+  sugPlan.items.forEach(it => {
+    const lp = lrParam(it.m), key = it.label + "|" + it.tg;
+    if (seen.has(key)) return; seen.add(key);
+    lines.push(lp && lp.per ? t("sugExp").replace("%s", it.label).replace("%s", it.tg).replace("%s", nf(String(+(it.tg * +lp.per).toFixed(2))))
+                            : t("sugLine").replace("%s", it.label).replace("%s", it.tg));
+  });
+  const shown = lines.slice(0, 6);
+  if (lines.length > 6) shown.push(t("sugMore").replace("%s", lines.length - 6));
+  shown.push(t("sugDz"));
+  $("sugList").innerHTML = shown.map(x => `<li>${esc(x)}</li>`).join("");
+  $("sugBox").hidden = false;
+};
+$("sugCancel").onclick = () => { $("sugBox").hidden = true; sugPlan = null; };
+$("sugApply").onclick = () => {
+  if (!sugPlan) return;
+  sugPlan.items.forEach(it => { it.layer[it.map][it.k] = {...it.layer[it.map][it.k], step: it.step}; });
+  cfg.wheelDeadzone = sugPlan.dz;
+  sugPlan = null; $("sugBox").hidden = true;
+  fillNumSets(); render(); if (sel) fillEditor(); changed(); msg(t("sugDone"), "ok");
+};
+function showCalib() {
+  const u = cfg.wheelUnitsPerTurn || 0;
+  $("sugBtn").hidden = calibOn;
+  $("calibState").textContent = u ? t("calibVal").replace("%s", u.toLocaleString(LANG === "en" ? "en" : "nl")) : t("calibNone");
+  $("calibIdle").hidden = calibOn; $("calibRun").hidden = !calibOn;
+}
+$("calibBtn").onclick = async () => {
+  await api("/api/wheel/calib", {action: "start"}); calibOn = true; $("calibSum").textContent = "0"; showCalib();
+};
+$("calibCancel").onclick = async () => { await api("/api/wheel/calib", {action: "stop"}); calibOn = false; showCalib(); };
+$("calibSave").onclick = async () => {
+  const r = await api("/api/wheel/calib", {action: "stop"}); calibOn = false;
+  const v = Math.abs((r.data && r.data.sum) || 0);
+  if (v < NOMINAL * 0.75 || v > NOMINAL * 1.25) {   // heen en weer gedraaid, of niet één hele omwenteling
+    msg(t("calibOff").replace("%s", v.toLocaleString(LANG === "en" ? "en" : "nl")), "err"); showCalib(); return;
+  }
+  cfg.wheelUnitsPerTurn = v; changed(); showCalib(); if (sel) fillEditor();
+};
+// in graden getoond (data-deg), opgeslagen in wiel-eenheden
+const toShow = (ns, raw) => ns.dataset.deg ? Math.round(raw * 360 / U()) : raw;
+const fromShow = (ns, v) => ns.dataset.deg ? Math.round(v * U() / 360) : v;
+const defShow = (ns, k) => !DEF ? null : ns.dataset.deg ? Math.round(DEF[k] * 360 / NOMINAL) : DEF[k];
+function fillNumSets() {
+  document.querySelectorAll(".numset[data-key]").forEach(ns => {
+    const k = ns.dataset.key, [r, n] = ns.querySelectorAll("input");
+    r.value = n.value = toShow(ns, cfg[k]);
+    syncRst(ns.querySelector(".rst"), toShow(ns, cfg[k]), defShow(ns, k));
+  });
+  showCalib();
+}
+document.querySelectorAll(".numset[data-key]").forEach(ns => {
+  const k = ns.dataset.key, [r, n] = ns.querySelectorAll("input"), b = ns.querySelector(".rst");
+  const set = v => {
+    v = Math.max(+ns.dataset.min, Math.round(+v || 0));
+    cfg[k] = fromShow(ns, v); r.value = v; syncRst(b, v, defShow(ns, k)); changed(); showCalib();
+  };
+  r.addEventListener("input", () => { n.value = r.value; set(r.value); });
+  n.addEventListener("input", () => { if (n.value !== "") { r.value = n.value; set(n.value); } });
+  b.onclick = () => { const d = defShow(ns, k); if (d != null) { n.value = d; set(d); } };
+});
+
+function showPlugin(p) {
+  plugin = p || {};
+  const ins = plugin.install || "missing";
+  $("plDot").className = "dot" + (plugin.connected ? " actief" : (ins === "ok" ? " wacht" : ""));
+  $("plTxt").textContent = (plugin.connected ? t("pl_conn") + (plugin.version ? " · v" + plugin.version : "") : t("pl_noconn")) + " · " + t("pl_" + ins);
+  $("plHint").textContent = plugin.connected ? "" : ins === "missing" ? t("pl_hint_missing") + " " + t("pl_hint_restart") : t("pl_hint_check");
+  $("plInstall").textContent = ins === "missing" ? t("pl_install") : ins === "outdated" ? t("pl_update") : t("pl_reinstall");
+  $("plInstall").classList.toggle("pri", ins !== "ok");
+  $("lrDot").className = "dot" + (plugin.connected ? " actief" : "");
+  $("lrTxt").textContent = t("lrShort");
+  $("lrPill").title = plugin.connected ? t("pl_conn") : t("pl_noconn");
+}
+$("layoutApply").onclick = async () => {
+  const r = await api("/api/layout", {action: "smart"});
+  if (r.ok) { await reloadCfg(); if (sel) fillEditor(); msg(t("layoutDone"), "ok"); } else msg(t("error") + ": " + (r.data.error || ""), "err");
+};
+$("layoutRestore").onclick = async () => {
+  const r = await api("/api/layout", {action: "restore"});
+  if (r.ok) { await reloadCfg(); if (sel) fillEditor(); msg(t("layoutBack"), "ok"); } else msg(t("error") + ": " + (r.data.error || ""), "err");
+};
+$("plInstall").onclick = async () => {
+  const r = await api("/api/plugin/install", {});
+  const m = $("plMsg");
+  if (r.ok && r.data.ok) { m.textContent = t("pl_installed"); m.className = "plmsg ok"; }
+  else { m.textContent = t("error") + ": " + (r.data.error || ""); m.className = "plmsg err"; }
+};
+
+function refreshAll() { renderTabs(); fillGeneral(); render(); if (sel) fillEditor(); }
+
+// ---- opslaan, export/import ----
+function msg(text, cls) { const m = $("msg"); m.textContent = text; m.className = cls || ""; }
+function changed() { renderTabs(); msg(t("saving")); clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
+async function save() {
+  saveTimer = null;
+  const r = await api("/api/config", cfg);
+  if (r.ok) msg(t("saved"), "ok"); else msg(t("error") + ": " + (r.data.error || t("saveFail")), "err");
+}
+$("reset").onclick = async () => {
+  if (!confirm(t("resetQ"))) return;
+  cfg = (await api("/api/defaults")).data; cfg.language = LANG;
+  await save(); await reloadCfg(); msg(t("resetDone"), "ok");
+};
+$("exportBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify(cfg, null, 2)], {type: "application/json"});
+  const a = Object.assign(document.createElement("a"), {href: URL.createObjectURL(blob), download: "SpeedEditorLR2-instellingen.json"});
+  document.body.appendChild(a); a.click(); a.remove();
+};
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const c = JSON.parse(await f.text());
+    if (!c || typeof c !== "object" || !c.keymap) throw 0;
+    const r = await api("/api/config", c);
+    if (!r.ok) { msg(t("error") + ": " + (r.data.error || ""), "err"); return; }
+    await reloadCfg(); msg(t("importOk"), "ok");
+  } catch (_) { msg(t("importBad"), "err"); }
+};
+async function reloadCfg() { const r = await api("/api/state"); if (r.ok) { cfg = r.data.config; refreshAll(); } }
+$("enabled").onchange = e => api("/api/enabled", {On: e.target.checked});
+$("autostart").onchange = e => api("/api/autostart", {On: e.target.checked});
+
+// ---- taal ----
+function applyLang() {
+  document.documentElement.lang = LANG; $("lang").value = LANG;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll("[data-tp]").forEach(e => e.placeholder = t(e.dataset.tp));
+  if (!sel) $("selName").textContent = t("choose");
+  fillActionPresets();
+  if (cfg) refreshAll();
+  showStatus(lastStatus); showPlugin(plugin);
+}
+$("lang").onchange = async e => {
+  LANG = e.target.value;
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; await save(); }
+  await api("/api/language", {Lang: LANG});
+  await reloadCfg(); applyLang();
+};
+
+// ---- status ----
+function showStatus(st) {
+  lastStatus = st;
+  $("status").textContent = t("st_" + st) !== "st_" + st ? t("st_" + st) : t("st_unreach");
+  const d = $("dot"); d.className = "dot";
+  if (st === "active") d.classList.add("actief");
+  else if (st === "paused") d.classList.add("gepauzeerd");
+  else if (st !== "off") d.classList.add("wacht");
+}
+// ---- apparaatkaarten (één per Speed Editor) ----
+const ILL_SE = `<svg class="ill" viewBox="0 0 120 64" aria-hidden="true">
+  <rect x="1" y="4" width="118" height="58" rx="9" fill="#2a2a2f" stroke="#45454c"/>
+  <rect x="1" y="4" width="118" height="10" rx="9" fill="#323238"/>
+  ${[0,1,2].map(c=>[0,1,2,3].map(r=>`<rect x="${7+c*9}" y="${18+r*10}" width="7" height="7" rx="1.5" fill="#46464e"/>`).join("")).join("")}
+  ${[0,1,2,3].map(c=>[0,1,2,3].map(r=>`<rect x="${37+c*9}" y="${18+r*10}" width="7" height="7" rx="1.5" fill="${r>1&&c<3?"#55555e":"#46464e"}"/>`).join("")).join("")}
+  <circle cx="96" cy="40" r="15" fill="#1c1c20" stroke="#4a4a52"/><circle cx="96" cy="40" r="4" fill="#141416"/>
+  <rect x="80" y="17" width="9" height="5" rx="1.5" fill="#46464e"/><rect x="91" y="17" width="9" height="5" rx="1.5" fill="#46464e"/><rect x="102" y="17" width="9" height="5" rx="1.5" fill="#46464e"/>
+</svg>`;
+// Editor Keyboard: breed toetsenbord met bewerkingsknoppen en wiel
+const ILL_KB = `<svg class="ill" viewBox="0 0 200 64" aria-hidden="true">
+  <rect x="1" y="6" width="198" height="54" rx="8" fill="#2a2a2f" stroke="#45454c"/>
+  ${[0,1,2,3].map(r=>Array.from({length:12},(_,c)=>`<rect x="${7+c*8.5}" y="${13+r*9}" width="6.5" height="6.5" rx="1.2" fill="#46464e"/>`).join("")).join("")}
+  <rect x="7" y="49" width="100" height="6" rx="1.5" fill="#46464e"/>
+  ${[0,1,2,3,4].map(r=>[0,1,2].map(c=>`<rect x="${114+c*9}" y="${13+r*9}" width="7" height="7" rx="1.5" fill="#55555e"/>`).join("")).join("")}
+  <circle cx="172" cy="37" r="17" fill="#1c1c20" stroke="#4a4a52"/><circle cx="172" cy="37" r="4.5" fill="#141416"/>
+</svg>`;
+// overig / onbekend: algemeen paneel
+const ILL_GEN = `<svg class="ill" viewBox="0 0 120 64" aria-hidden="true">
+  <rect x="1" y="6" width="118" height="54" rx="9" fill="#2a2a2f" stroke="#45454c"/>
+  ${[0,1,2].map(r=>Array.from({length:8},(_,c)=>`<rect x="${9+c*9}" y="${16+r*11}" width="7" height="7" rx="1.5" fill="#46464e"/>`).join("")).join("")}
+  <rect x="88" y="14" width="6" height="38" rx="3" fill="#1c1c20" stroke="#4a4a52"/><rect x="85" y="26" width="12" height="7" rx="2" fill="#55555e"/>
+  <rect x="104" y="16" width="8" height="8" rx="1.5" fill="#46464e"/><rect x="104" y="28" width="8" height="8" rx="1.5" fill="#46464e"/>
+</svg>`;
+const ill = type => type === "speededitor" ? ILL_SE : type === "editorkeyboard" ? ILL_KB : ILL_GEN;
+const ILL = ILL_SE;
+const ICONS = {
+  usb: '<path d="M12 2v14"/><path d="M8 6l4-4 4 4"/><circle cx="12" cy="19" r="3"/><path d="M12 12l-5-3v-2"/><path d="M12 10l5-3v-2"/>',
+  bluetooth: '<path d="M7 7l10 10-5 5V2l5 5L7 17"/>',
+};
+const connChip = k => `<span class="chip" title="${esc(t("connTitle"))}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k] || ""}</svg>${k === "bluetooth" ? "Bluetooth" : "USB"}</span>`;
+function battChip(level, charging) {
+  if (level == null || level < 0) return `<span class="chip">${esc(t("battUnknown"))}</span>`;
+  const w = Math.max(1, Math.round(13 * level / 100));
+  const cls = level <= 15 && !charging ? " low" : (charging ? " chg" : "");
+  return `<span class="chip${cls}" title="${esc(t("battery"))}"><svg width="20" height="11" viewBox="0 0 20 11"><rect x="0.5" y="0.5" width="16" height="10" rx="2" fill="none" stroke="currentColor"/><rect x="17.5" y="3" width="2" height="5" rx="1" fill="currentColor"/><rect x="2" y="2" width="${w}" height="7" rx="1" fill="currentColor"/></svg>${level}%${charging ? " · " + esc(t("charging")) : ""}</span>`;
+}
+let devSig = "", devMenu = null, devEdit = null, lastDevs = [], lastDevStatus = "";
+let view = "overview", curDev = null;
+
+function showView(v, id) {
+  view = v; curDev = v === "detail" ? (id || null) : null;
+  $("overview").hidden = v !== "overview";
+  $("detail").hidden = $("foot").hidden = v !== "detail";
+  $("backBtn").hidden = v !== "detail";
+  devMenu = devEdit = null;
+  renderDevices(lastDevs, lastDevStatus, true);
+  if (v === "detail") refreshAll();
+}
+$("backBtn").onclick = () => showView("overview");
+
+const devCard = d => `
+  <div class="dcard ${esc(d.status)}${d.supported ? "" : " unsup"}" data-id="${esc(d.id)}" ${d.supported ? "" : `title="${esc(t("unsupHint"))}"`}>
+    <div class="top">
+      <span class="chip"><span class="dot ${d.status === "active" ? "actief" : d.supported ? "wacht" : ""}"></span>${connLabel(d.kind)}${d.status !== "active" ? " · " + esc(t("dst_" + d.status)) : ""}</span>
+      ${d.supported ? battChip(d.battery, d.charging) : ""}
+    </div>
+    ${ill(d.type)}
+    <div class="bot"><div class="nm">${devEdit === d.id ? `<input type="text" maxlength="40" value="${esc(d.name)}">` : esc(d.name)}</div>${d.name !== d.typeName && !d.name.startsWith(d.typeName + " ") ? `<span class="chip">${esc(d.typeName)}</span>` : ""}<button class="more" title="…">⋯</button></div>
+    ${d.supported ? "" : `<div class="unsupTxt">${esc(t("unsupHint"))}</div>`}
+    ${devMenu === d.id ? `<div class="menu">${d.supported ? `<button data-a="open">${esc(t("openSettings"))}</button><button data-a="identify">${esc(t("devIdentify"))}</button>` : ""}<button data-a="rename">${esc(t("devRename"))}</button></div>` : ""}
+  </div>`;
+const connLabel = k => `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k] || ""}</svg>${k === "bluetooth" ? "Bluetooth" : "USB"}`;
+
+function renderDevices(devs, status, force) {
+  lastDevs = devs || []; lastDevStatus = status;
+  renderDevHead();
+  const sig = JSON.stringify([lastDevs, status, LANG, view]);
+  if (!force && (sig === devSig || devEdit)) return;
+  devSig = sig;
+  if (view !== "overview") return;
+  const box = $("devs");
+  if (!lastDevs.length) {
+    const msg = status === "off" ? t("devOff") : status === "paused" ? t("devPaused") : t("devNone");
+    box.innerHTML = `<div class="dcard empty">${ILL}<div>${esc(msg)}</div><button class="btn" id="openAny" style="margin-top:10px">${esc(t("openSettings"))}</button></div>`;
+    $("openAny").onclick = () => showView("detail");
+    return;
+  }
+  box.innerHTML = lastDevs.map(devCard).join("");
+  box.querySelectorAll(".dcard[data-id]").forEach(c => {
+    const id = c.dataset.id;
+    const dv = lastDevs.find(x => x.id === id);
+    c.onclick = () => { if (!devEdit && dv && dv.supported) showView("detail", id); };
+    c.querySelector(".more").onclick = e => { e.stopPropagation(); devMenu = devMenu === id ? null : id; renderDevices(lastDevs, lastDevStatus, true); };
+    const m = c.querySelector(".menu"); if (m) m.onclick = e => e.stopPropagation();
+    c.querySelectorAll(".menu button").forEach(b => b.onclick = async e => {
+      e.stopPropagation(); devMenu = null;
+      if (b.dataset.a === "open") return showView("detail", id);
+      if (b.dataset.a === "identify") {
+        await api("/api/device/identify", {id});
+        renderDevices(lastDevs, lastDevStatus, true);
+        const el = document.querySelector(`.dcard[data-id="${id}"]`); if (el) el.classList.add("blink");
+      } else { devEdit = id; renderDevices(lastDevs, lastDevStatus, true); }
+    });
+    const inp = c.querySelector(".nm input");
+    if (inp) {
+      inp.onclick = e => e.stopPropagation();
+      inp.focus(); inp.select();
+      let done = false;
+      const finish = async ok => {
+        if (done) return; done = true;
+        devEdit = null;
+        if (ok) await api("/api/device/rename", {id, name: inp.value});
+        devSig = ""; poll(true);
+      };
+      inp.onkeydown = e => { if (e.key === "Enter") finish(true); if (e.key === "Escape") finish(false); };
+      inp.onblur = () => finish(true);
+    }
+  });
+}
+
+// kop boven de instellingen: welk apparaat, verbinding, batterij
+let headSig = "";
+function renderDevHead() {
+  if (view !== "detail") return;
+  const d = lastDevs.find(x => x.id === curDev);
+  const nSup = lastDevs.filter(x => x.supported).length;
+  const sig = JSON.stringify([d, nSup, LANG]);
+  if (sig === headSig) return;
+  headSig = sig;
+  const shared = nSup > 1 ? `<div class="hint">${esc(t("sharedHint"))}</div>` : "";
+  $("devHead").innerHTML = d
+    ? `<span class="nm">${esc(d.name)}</span><span class="chip"><span class="dot ${d.status === "active" ? "actief" : "wacht"}"></span>${connLabel(d.kind)}</span>${battChip(d.battery, d.charging)}${shared}`
+    : `<span class="nm">Speed Editor</span><span class="chip">${esc(t("notConnected"))}</span>${shared}`;
+}
+document.addEventListener("click", () => { if (devMenu) { devMenu = null; renderDevices(lastDevs, lastDevStatus, true); } });
+
+async function poll(once) {
+  const r = await api("/api/state").catch(() => null);
+  if (r && r.ok) {
+    const s = r.data;
+    if (!cfg) {
+      cfg = s.config; LANG = cfg.language === "en" ? "en" : "nl";
+      livePage = s.page || "global"; curPage = livePage;
+      applyLang();
+    }
+    showStatus(s.status);
+    renderDevices(s.devices, s.status);
+    $("layoutRestore").hidden = !s.layoutBackup;
+    if (calibOn && s.calib) {
+      $("calibSum").textContent = Math.abs(s.calib.sum);
+      if (!s.calib.on) { calibOn = false; showCalib(); }   // vanzelf gestopt
+    }
+    showPlugin(s.plugin);
+    $("enabled").checked = s.enabled; $("autostart").checked = s.autostart;
+    if (s.page && s.page !== livePage) { livePage = s.page; renderTabs(); }
+    if (!keySeen) { keySeen = true; lastKeyAt = s.lastKeyAt; }
+    else if (s.lastKeyAt !== lastKeyAt) {
+      lastKeyAt = s.lastKeyAt;
+      if (s.lastKey && view === "overview") {
+        const c = document.querySelector(`.dcard[data-id="${s.lastKeyDev}"]`);
+        if (c) { c.classList.add("pressed"); setTimeout(() => c.classList.remove("pressed"), 600); }
+      } else if (s.lastKey) {
+        const el = document.querySelector(`.k[data-id="${s.lastKey}"]`);
+        if (el) { el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 350); }
+        select(s.lastKey);
+      }
+    }
+  } else showStatus("unreach");
+  if (!once) setTimeout(poll, 300);
+}
+
+(async () => {
+  build(); showEditor(false);
+  const pr = await api("/api/presets"); if (pr.ok) P = pr.data;
+  const df = await api("/api/defaults"); if (df.ok) DEF = df.data;
+  applyLang(); poll();
+})();
+
+</script>
+</body>
+</html>
