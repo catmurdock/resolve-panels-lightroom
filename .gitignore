@@ -1,0 +1,7 @@
+# build output
+*.exe
+/dist/
+# logs and local files
+*.log
+link.txt
+__pycache__/
